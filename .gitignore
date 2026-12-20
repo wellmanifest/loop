@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.worktrees/
+.subactor/leases/
+.subactor/sessions/
+.subactor/recovery/
+.subactor/receipts/
+.subactor/cache/
+.subactor/snapshots/

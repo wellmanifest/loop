@@ -1,0 +1,60 @@
+{
+  "schema": "wellmanifest.loop/manifest/v1",
+  "loopId": "cotutorial-ecosystem-unbounded-loop",
+  "controlEngine": {
+    "package": "cotutorial/cotutorial",
+    "cliModule": "cotutorial.queue_cli",
+    "schemaCommand": "python3 -m cotutorial.queue_cli schema"
+  },
+  "storage": {
+    "engine": "sqlite-wal",
+    "durableWal": true,
+    "dynamicQueues": true
+  },
+  "scheduling": {
+    "policy": "fair-round-robin",
+    "leaseSeconds": 120,
+    "reclaimExpiredLeases": true
+  },
+  "isolation": {
+    "quarantineOnSchemaError": true,
+    "backoffOnTransientError": true,
+    "nonBlockingHumanPark": true,
+    "nolimitsRemediation": true
+  },
+  "memoryBounds": {
+    "unboundedCyclesSupported": true,
+    "maxRetainedInMemory": 100
+  },
+  "authorityBoundary": {
+    "forbidSelfMerge": true,
+    "requireIndependentValidator": true,
+    "preserveHumanGates": true
+  },
+  "intake": [
+    {
+      "source": "planfile",
+      "package": "semcod/planfile",
+      "idempotent": true,
+      "isolateMalformed": true
+    },
+    {
+      "source": "inbox-jsonl",
+      "package": "cotutorial/cotutorial",
+      "idempotent": true,
+      "isolateMalformed": true
+    },
+    {
+      "source": "cli-api",
+      "package": "cotutorial/cotutorial",
+      "idempotent": true,
+      "isolateMalformed": true
+    },
+    {
+      "source": "watch-sensor",
+      "package": "cotutorial/cotutorial",
+      "idempotent": true,
+      "isolateMalformed": true
+    }
+  ]
+}

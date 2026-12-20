@@ -1,0 +1,69 @@
+{
+  "schema": "wellmanifest.loop/package-bindings/v1",
+  "version": "0.1.0",
+  "bindings": [
+    {
+      "stage": "control-schema",
+      "invariant": "LOOP-INV-007",
+      "package": "cotutorial/cotutorial",
+      "role": "Declarative OQL/JSON operational control schemas, human+AI routing, and step verification",
+      "entrypoint": "python3 -m cotutorial.queue_cli schema"
+    },
+    {
+      "stage": "queue-store",
+      "invariant": "LOOP-INV-001",
+      "package": "cotutorial/cotutorial",
+      "role": "SQLite WAL unbounded multi-queue store, fair round-robin claimer, and crash-safe lease reclamation",
+      "entrypoint": "python3 -m cotutorial.queue_cli run --workers 3 --interval 1.0"
+    },
+    {
+      "stage": "ticket-intake",
+      "invariant": "LOOP-INV-003",
+      "package": "semcod/planfile",
+      "role": "Canonical executable-queue ticket discovery and conflict-isolated GitHub synchronization",
+      "entrypoint": "planfile executable-queue --fleet --sprint all --format json"
+    },
+    {
+      "stage": "closed-loop-heal",
+      "invariant": "LOOP-INV-004",
+      "package": "semcod/koru",
+      "role": "Closed-loop detect -> plan -> execute -> verify -> heal refactor automation",
+      "entrypoint": "koru --queue --loop"
+    },
+    {
+      "stage": "limit-remediation",
+      "invariant": "LOOP-INV-004",
+      "package": "wellmanifest/nolimits",
+      "role": "Deterministic host limit classification (LIM-*) and remediation tool bindings (fixos/pactfix/testwins/hostguard/costs)",
+      "entrypoint": "python3 standard/conformance.py"
+    },
+    {
+      "stage": "contract-adapter",
+      "invariant": "LOOP-INV-004",
+      "package": "semcod/apifit",
+      "role": "API contract matching and message translation across mismatched schemas and transports",
+      "entrypoint": "cotutorial repo-registry"
+    },
+    {
+      "stage": "concurrency-governor",
+      "invariant": "LOOP-INV-002",
+      "package": "wellmanifest/flowguard",
+      "role": "Adaptive concurrency governance, head-of-line decongestion, and rate-limit backpressure",
+      "entrypoint": "flowguard"
+    },
+    {
+      "stage": "autonomy-gate",
+      "invariant": "LOOP-INV-007",
+      "package": "wellmanifest/autonomy",
+      "role": "Standing autonomy grants, role separation, and independent Validator App merge gates",
+      "entrypoint": "python3 src/autonomy_check.py"
+    },
+    {
+      "stage": "llm-routing",
+      "invariant": "LOOP-INV-004",
+      "package": "oqllm",
+      "role": "Resilient multi-provider LLM routing, cooldown handling, and blocker analysis (api.oqllm.com + local proxy)",
+      "entrypoint": "https://api.oqllm.com/health/"
+    }
+  ]
+}
