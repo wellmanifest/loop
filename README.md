@@ -10,6 +10,7 @@ unbounded, fault-isolated multi-queue task execution loops** built around
 This repository is a **standards pack** (`HOME = wellmanifest/loop`). It owns:
 
 - the normative specification ([spec/LOOP_STANDARD.md](spec/LOOP_STANDARD.md));
+- the documentation index ([docs/README.md](docs/README.md));
 - the strict manifest schema ([schemas/loop-manifest.schema.json](schemas/loop-manifest.schema.json));
 - canonical ecosystem package bindings ([standard/package-bindings.json](standard/package-bindings.json));
 - the reference Co-Tutorial ecosystem profile ([profiles/cotutorial-ecosystem.profile.json](profiles/cotutorial-ecosystem.profile.json));
