@@ -24,3 +24,14 @@ def test_manifest_rejects_unbounded_memory_or_self_merge() -> None:
     errs = conformance.validate_manifest(bad)
     assert any("LOOP-INV-006" in e for e in errs)
     assert any("LOOP-INV-007" in e for e in errs)
+
+
+def test_error_catalog_has_runbook_for_every_invariant() -> None:
+    catalog = (ROOT / "errors" / "README.md").read_text(encoding="utf-8")
+    for idx in range(1, 8):
+        code = f"LOOP-INV-{idx:03d}"
+        assert code in catalog
+        runbook = ROOT / "errors" / f"{code}.md"
+        assert runbook.is_file(), f"Missing runbook for {code}"
+        assert code in runbook.read_text(encoding="utf-8")
+
