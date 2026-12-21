@@ -25,10 +25,13 @@ python3 -m cotutorial.queue_cli enqueue \
   --kind shell \
   --payload '{"command":"curl -fsS http://127.0.0.1:8780/health"}'
 
-# Or drop .json / .jsonl files into a live inbox directory while workers run:
-python3 -m cotutorial.queue_cli run \
+# Or run the full autonomous normalized daemon (Koru + Willman + mtime-gated Planfile + hourly WAL prune):
+python3 -m cotutorial.queue_autonomous run \
+  --dispatcher auto \
+  --willman-hub http://127.0.0.1:8780 \
   --workers 3 \
-  --planfile-fleet \
+  --planfile-refresh-seconds 600 \
+  --prune-interval 3600 \
   --inbox-dir .subactor/recovery/cotutorial/inbox \
   --interval 1.0
 ```

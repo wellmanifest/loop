@@ -47,19 +47,28 @@ Every execution failure MUST be classified before transitioning task state:
    remediation binding (`fixos`, `pactfix`, `testwins`, `hostguard`, `costs`)
    and resume once capacity is verified.
 4. **`human_boundary`** (owner approval, missing credentials, CAPTCHA/2FA,
-   high-risk or out-of-scope mutation): park in `awaiting_human` without
-   blocking any other task or queue.
+   high-risk or out-of-scope mutation, or external runner `waiting_input` /
+   `human_required` status even on exit code 0): park in `awaiting_human`
+   without blocking any other task or queue, and preserve active deduplication
+   so periodic intake refreshes do not re-enqueue the parked ticket.
+5. **`target_not_runnable`** (external runner reports ticket is not runnable in
+   the selected queue): quarantine immediately on attempt 1 with zero retries.
 
 ### `LOOP-INV-005` — Crash-Safe Leases & Reclamation
 - Every claimed task MUST carry `lease_owner` and `lease_expires_at`.
+- Long-running tasks MUST maintain a background heartbeat renewing the lease
+  while executing so concurrent workers never duplicate in-flight work.
 - Expired `running` leases MUST be reclaimed automatically back to `pending`
   (with backoff) or `quarantined` if `attempts >= max_attempts`.
 
-### `LOOP-INV-006` — Constant O(1) Memory Footprint
+### `LOOP-INV-006` — Constant O(1) Memory Footprint & Idle CPU Hygiene
 - Continuous execution modes (`max_cycles=0`, `max_ticks=0`) MUST NOT retain
   unbounded per-cycle or per-tick history in memory.
 - Execution evidence MUST be streamed to durable storage (SQLite / UriBus
   JSONL / UrtLog) while in-RAM buffers remain strictly bounded.
+- Completed/cancelled rows MUST be pruned periodically alongside WAL
+  checkpointing, and external CLI intake (e.g. `planfile`) SHOULD be gated on
+  source mtime fingerprints with periodic force-refresh fallback.
 
 ### `LOOP-INV-007` — Authority Boundary Preservation
 - A `cotutorial` control schema governs operational continuity, routing,

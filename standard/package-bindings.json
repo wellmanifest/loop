@@ -13,8 +13,8 @@
       "stage": "queue-store",
       "invariant": "LOOP-INV-001",
       "package": "cotutorial/cotutorial",
-      "role": "SQLite WAL unbounded multi-queue store, fair round-robin claimer, and crash-safe lease reclamation",
-      "entrypoint": "python3 -m cotutorial.queue_cli run --workers 3 --interval 1.0"
+      "role": "SQLite WAL unbounded multi-queue store, fair round-robin claimer, Koru/Willman auto-dispatch, and outcome normalization",
+      "entrypoint": "python3 -m cotutorial.queue_autonomous run --dispatcher auto --workers 3 --interval 1.0"
     },
     {
       "stage": "ticket-intake",
