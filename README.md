@@ -37,7 +37,7 @@ flowchart LR
     NL --> QS
 ```
 
-## Core Invariants (`LOOP-INV-001`..`LOOP-INV-007`)
+## Core Invariants (`LOOP-INV-001`..`LOOP-INV-008`)
 
 | ID | Invariant | Guarantee |
 | :--- | :--- | :--- |
@@ -48,6 +48,7 @@ flowchart LR
 | `LOOP-INV-005` | Crash-Safe Lease Reclamation | Expired worker leases are automatically reclaimed and rescheduled or quarantined |
 | `LOOP-INV-006` | Constant O(1) Memory | Continuous loops (`max_cycles=0`, `max_ticks=0`) persist receipts and cap in-RAM history |
 | `LOOP-INV-007` | Authority Boundary Preservation | Loop control schemas orchestrate work but never bypass independent Validator approval or human gates |
+| `LOOP-INV-008` | Pinned CoTutorial Procedure Binding | Optional profile-level binding: tickets link pinned `*.cotutorial.md` artifacts with SHA-256 and receipt schema; inline ticket execution is forbidden |
 
 ## Conformance Verification
 

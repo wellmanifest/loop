@@ -76,3 +76,28 @@ Every execution failure MUST be classified before transitioning task state:
   authority.
 - Protected merges MUST continue to pass independent Validator App approval per
   `wellmanifest/autonomy` and `wellmanifest/merge`.
+
+### `LOOP-INV-008` — Pinned CoTutorial Procedure Binding (Profile-Level)
+- Requiring CoTutorial in autonomous tickets is a **profile-level binding** in
+  `wellmanifest.loop/manifest/v1`, **not** a global mandate in
+  `wellmanifest/autonomy`. Repositories without a `cotutorial` profile remain
+  conformant without adopting it.
+- When a loop manifest declares `ticketProcedureBinding`, autonomous and
+  operational tickets referencing a procedure MUST bind an immutable artifact
+  from an approved repository/registry using all required fields:
+  `repository` (`owner/repo`), `revision` (full 40-hex commit SHA),
+  `artifactPath` (`*.cotutorial.md`, no parent traversal), `sha256` (64-hex
+  digest), `scopeUri` (`proc://...`), `contractId`, and
+  `expectedReceiptSchema` (e.g. `cotutorial.run-receipt/v1`).
+- Workers MUST NOT execute raw Markdown, fenced shell blocks, comments, or
+  arbitrary URLs fetched directly from a ticket body
+  (`executeInlineTicketContent: false`).
+- Missing artifacts, wrong repositories, revision/digest mismatches, duplicate
+  deliveries, missing `PLAN → LOG` evidence (URI Bus / URTLog), or timeouts
+  MUST fail closed as `UNKNOWN` or `HOLD` (`quarantined` / `awaiting_human`)
+  and MUST NOT be treated as permission.
+- Role separation: CoTutorial plans and runs trusted pinned procedures;
+  `wellmanifest/registry` and Policy DSL own versioned contracts; URI Bus /
+  URTLog measure `PLAN → LOG` completeness; Planfile owns tickets; LLMs only
+  interpret ambiguity and never grant authority. A receipt is evidence only
+  (`grantAuthorityFromReceipt: false`).
