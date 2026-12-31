@@ -93,7 +93,10 @@
       "additionalProperties": false,
       "required": [
         "mode",
+        "enforcementMode",
+        "missingScenarioStatus",
         "artifactGlob",
+        "allowSharedRoutineProfile",
         "requiredFields",
         "executeInlineTicketContent",
         "requireTrustedRegistryPin",
@@ -102,7 +105,10 @@
       ],
       "properties": {
         "mode": { "enum": ["profile-pinned-artifact"] },
+        "enforcementMode": { "enum": ["warn", "shadow", "enforce"] },
+        "missingScenarioStatus": { "const": "NEEDS_SCENARIO" },
         "artifactGlob": { "const": "*.cotutorial.md" },
+        "allowSharedRoutineProfile": { "type": "boolean" },
         "requiredFields": {
           "type": "array",
           "minItems": 7,

@@ -44,10 +44,14 @@ def test_manifest_rejects_unsafe_ticket_procedure_binding() -> None:
     bad["ticketProcedureBinding"]["executeInlineTicketContent"] = True
     bad["ticketProcedureBinding"]["grantAuthorityFromReceipt"] = True
     bad["ticketProcedureBinding"]["failClosedOnMismatch"] = False
+    bad["ticketProcedureBinding"]["enforcementMode"] = "bypass"
+    bad["ticketProcedureBinding"]["missingScenarioStatus"] = "READY"
     errs = conformance.validate_manifest(bad)
     assert any("executeInlineTicketContent" in e for e in errs)
     assert any("grantAuthorityFromReceipt" in e for e in errs)
     assert any("failClosedOnMismatch" in e for e in errs)
+    assert any("enforcementMode" in e for e in errs)
+    assert any("missingScenarioStatus" in e for e in errs)
 
     # Backwards compatible: manifests without ticketProcedureBinding remain valid.
     legacy = copy.deepcopy(profile)
@@ -67,6 +71,20 @@ def test_ticket_procedure_binding_reference_validation() -> None:
         "inlineContentExecuted": False,
     }
     assert conformance.validate_ticket_procedure_binding(valid) == []
+    assert conformance.classify_ticket_scenario_readiness(valid) == (
+        "METADATA_COMPLETE_OBSERVATION_ONLY",
+        [],
+    )
+
+    # Shared routine-task profile requires no bespoke artifactPath per command.
+    shared = {k: v for k, v in valid.items() if k != "artifactPath"}
+    shared["sharedProfileId"] = "routine/readback-v1"
+    assert conformance.validate_ticket_procedure_binding(shared) == []
+
+    # Missing scenario fails closed as NEEDS_SCENARIO (never false READY).
+    status, errs_missing = conformance.classify_ticket_scenario_readiness(None)
+    assert status == "NEEDS_SCENARIO"
+    assert errs_missing
 
     bad = dict(
         valid,
@@ -80,4 +98,6 @@ def test_ticket_procedure_binding_reference_validation() -> None:
     errs = conformance.validate_ticket_procedure_binding(bad)
     assert len(errs) >= 6
     assert all("LOOP-INV-008" in e for e in errs)
+    status_bad, _ = conformance.classify_ticket_scenario_readiness(bad)
+    assert status_bad == "NEEDS_SCENARIO"
 

@@ -10,15 +10,21 @@ ticket body.
 
 ## Contract
 
-- CoTutorial binding is **profile-level** in `wellmanifest/loop` (never a
-  global hard mandate in `wellmanifest/autonomy`).
-- Every bound ticket reference MUST carry: `repository` (`owner/repo`),
-  `revision` (40-hex commit SHA), `artifactPath` (normalized relative
-  `*.cotutorial.md`), `sha256` (64-hex digest), `scopeUri` (`proc://...`),
-  `contractId`, and `expectedReceiptSchema`.
+- CoTutorial binding is **profile-level** in `wellmanifest/loop` (aligned with
+  the `PROPOSED` cross-cutting rule with `HOME: wellmanifest/autonomy` and
+  planning order `A0–A7`).
+- Every bound ticket reference MUST carry either a normalized relative
+  `*.cotutorial.md` `artifactPath` or an approved `sharedProfileId`, plus
+  `repository` (`owner/repo`), `revision` (40-hex commit SHA), `sha256` (64-hex
+  digest), `scopeUri` (`proc://...`), `contractId`, and
+  `expectedReceiptSchema`.
+- Missing scenario/profile bindings MUST stay durably marked `NEEDS_SCENARIO`
+  (never false `READY`). Rollout uses `enforcementMode: "warn" | "shadow"`
+  before `"enforce"`.
 - Inline ticket execution MUST remain disabled (`executeInlineTicketContent: false`).
 - Receipts never grant merge, review, or deployment authority
-  (`grantAuthorityFromReceipt: false`).
+  (`grantAuthorityFromReceipt: false`). Outcome classes remain distinct:
+  `CHECK_PASS`, `BLOCKED`, `OUTCOME_UNKNOWN`, and `ACCEPTED`.
 
 ## Remediation
 

@@ -79,23 +79,37 @@ Every execution failure MUST be classified before transitioning task state:
 
 ### `LOOP-INV-008` — Pinned CoTutorial Procedure Binding (Profile-Level)
 - Requiring CoTutorial in autonomous tickets is a **profile-level binding** in
-  `wellmanifest.loop/manifest/v1`, **not** a global mandate in
-  `wellmanifest/autonomy`. Repositories without a `cotutorial` profile remain
-  conformant without adopting it.
+  `wellmanifest.loop/manifest/v1` (aligned with the `PROPOSED` cross-cutting
+  rule whose `HOME` is `wellmanifest/autonomy`, planning sequence `A0–A7`, with
+  cross-references to `ticket-lifecycle`, `authority-lifecycle`, `new-project`,
+  and `wellmanifest/registry` / Policy DSL). It is **not** yet an enforced
+  global mandate across repositories that have not adopted a `cotutorial`
+  profile.
 - When a loop manifest declares `ticketProcedureBinding`, autonomous and
-  operational tickets referencing a procedure MUST bind an immutable artifact
-  from an approved repository/registry using all required fields:
-  `repository` (`owner/repo`), `revision` (full 40-hex commit SHA),
-  `artifactPath` (`*.cotutorial.md`, no parent traversal), `sha256` (64-hex
-  digest), `scopeUri` (`proc://...`), `contractId`, and
-  `expectedReceiptSchema` (e.g. `cotutorial.run-receipt/v1`).
+  operational tickets referencing a procedure MUST bind either:
+  1. an immutable `*.cotutorial.md` artifact from an approved
+     repository/registry carrying `repository` (`owner/repo`), `revision`
+     (full 40-hex commit SHA), `artifactPath` (normalized relative
+     `*.cotutorial.md`, no parent traversal), `sha256` (64-hex digest),
+     `scopeUri` (`proc://...`), `contractId`, and `expectedReceiptSchema`
+     (e.g. `cotutorial.run-receipt/v1`); or
+  2. an approved **shared routine-task profile** (`sharedProfileId` plus the
+     same pinned `revision`, `sha256`, `scopeUri`, `contractId`, and
+     `expectedReceiptSchema`) so routine operations do not require a bespoke
+     tutorial per command.
+- **Migration mode (`enforcementMode`):** rollout proceeds through `"warn"` or
+  `"shadow"` before `"enforce"`. In all modes, a missing scenario or shared
+  profile MUST be classified durably as **`NEEDS_SCENARIO`** rather than a
+  false `READY`.
 - Workers MUST NOT execute raw Markdown, fenced shell blocks, comments, or
   arbitrary URLs fetched directly from a ticket body
   (`executeInlineTicketContent: false`).
 - Missing artifacts, wrong repositories, revision/digest mismatches, duplicate
   deliveries, missing `PLAN → LOG` evidence (URI Bus / URTLog), or timeouts
-  MUST fail closed as `UNKNOWN` or `HOLD` (`quarantined` / `awaiting_human`)
-  and MUST NOT be treated as permission.
+  MUST fail closed as `OUTCOME_UNKNOWN` / `BLOCKED` (`NEEDS_SCENARIO`,
+  `quarantined`, or `awaiting_human`) and MUST NOT be treated as permission.
+  Outcome reporting MUST keep `CHECK_PASS`, `BLOCKED`, `OUTCOME_UNKNOWN`, and
+  `ACCEPTED` strictly separate.
 - Role separation: CoTutorial plans and runs trusted pinned procedures;
   `wellmanifest/registry` and Policy DSL own versioned contracts; URI Bus /
   URTLog measure `PLAN → LOG` completeness; Planfile owns tickets; LLMs only

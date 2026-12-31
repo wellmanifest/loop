@@ -116,8 +116,14 @@ def validate_manifest(manifest: Dict[str, Any]) -> List[str]:
         else:
             if tpb.get("mode") != "profile-pinned-artifact":
                 errors.append("LOOP-INV-008: ticketProcedureBinding.mode must be 'profile-pinned-artifact'")
+            if tpb.get("enforcementMode") not in {"warn", "shadow", "enforce"}:
+                errors.append("LOOP-INV-008: enforcementMode must be 'warn', 'shadow', or 'enforce'")
+            if tpb.get("missingScenarioStatus") != "NEEDS_SCENARIO":
+                errors.append("LOOP-INV-008: missingScenarioStatus must be 'NEEDS_SCENARIO'")
             if tpb.get("artifactGlob") != "*.cotutorial.md":
                 errors.append("LOOP-INV-008: ticketProcedureBinding.artifactGlob must be '*.cotutorial.md'")
+            if not isinstance(tpb.get("allowSharedRoutineProfile"), bool):
+                errors.append("LOOP-INV-008: allowSharedRoutineProfile must be boolean")
             req_fields = tpb.get("requiredFields")
             if not isinstance(req_fields, list) or set(req_fields) != REQUIRED_PROCEDURE_BINDING_FIELDS:
                 errors.append("LOOP-INV-008: ticketProcedureBinding.requiredFields must list all 7 binding fields")
@@ -145,7 +151,7 @@ def validate_manifest(manifest: Dict[str, Any]) -> List[str]:
 
 
 def validate_ticket_procedure_binding(ref: Dict[str, Any]) -> List[str]:
-    """Validate one pinned *.cotutorial.md ticket reference (`LOOP-INV-008`)."""
+    """Validate one pinned *.cotutorial.md or shared routine-profile reference (`LOOP-INV-008`)."""
     errors: List[str] = []
     if not isinstance(ref, dict):
         return ["LOOP-INV-008: procedure binding reference must be an object"]
@@ -156,15 +162,20 @@ def validate_ticket_procedure_binding(ref: Dict[str, Any]) -> List[str]:
     if not _HEX40_RE.fullmatch(revision):
         errors.append("LOOP-INV-008: revision must be a full 40-hex commit SHA")
     artifact_path = str(ref.get("artifactPath") or "")
-    parts = artifact_path.split("/")
-    if (
-        not artifact_path.endswith(".cotutorial.md")
-        or artifact_path.startswith("/")
-        or "\\" in artifact_path
-        or ".." in parts
-        or "" in parts
-    ):
-        errors.append("LOOP-INV-008: artifactPath must be a normalized relative *.cotutorial.md path")
+    shared_profile = str(ref.get("sharedProfileId") or "").strip()
+    if shared_profile and not artifact_path:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{1,127}", shared_profile):
+            errors.append("LOOP-INV-008: sharedProfileId must be a bounded identifier")
+    else:
+        parts = artifact_path.split("/")
+        if (
+            not artifact_path.endswith(".cotutorial.md")
+            or artifact_path.startswith("/")
+            or "\\" in artifact_path
+            or ".." in parts
+            or "" in parts
+        ):
+            errors.append("LOOP-INV-008: artifactPath must be a normalized relative *.cotutorial.md path (or specify sharedProfileId)")
     digest = str(ref.get("sha256") or "")
     if not _HEX64_RE.fullmatch(digest):
         errors.append("LOOP-INV-008: sha256 must be a lowercase 64-hex digest")
@@ -177,6 +188,16 @@ def validate_ticket_procedure_binding(ref: Dict[str, Any]) -> List[str]:
     if ref.get("inlineContentExecuted") is True:
         errors.append("LOOP-INV-008: inline ticket content execution is forbidden")
     return errors
+
+
+def classify_ticket_scenario_readiness(ref: Dict[str, Any] | None) -> Tuple[str, List[str]]:
+    """Classify ticket scenario metadata without granting eligibility or execution authority."""
+    if not ref:
+        return "NEEDS_SCENARIO", ["LOOP-INV-008: missing scenario or shared routine-profile binding"]
+    errs = validate_ticket_procedure_binding(ref)
+    if errs:
+        return "NEEDS_SCENARIO", errs
+    return "METADATA_COMPLETE_OBSERVATION_ONLY", []
 
 
 def evaluate_loop_transition(event: Dict[str, Any]) -> Tuple[bool, str]:

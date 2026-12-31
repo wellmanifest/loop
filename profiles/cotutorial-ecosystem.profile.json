@@ -33,7 +33,10 @@
   },
   "ticketProcedureBinding": {
     "mode": "profile-pinned-artifact",
+    "enforcementMode": "shadow",
+    "missingScenarioStatus": "NEEDS_SCENARIO",
     "artifactGlob": "*.cotutorial.md",
+    "allowSharedRoutineProfile": true,
     "requiredFields": [
       "repository",
       "revision",
