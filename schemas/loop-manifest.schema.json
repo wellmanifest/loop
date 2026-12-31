@@ -88,6 +88,49 @@
         "preserveHumanGates": { "const": true }
       }
     },
+    "ticketProcedureBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "enforcementMode",
+        "missingScenarioStatus",
+        "artifactGlob",
+        "allowSharedRoutineProfile",
+        "requiredFields",
+        "executeInlineTicketContent",
+        "requireTrustedRegistryPin",
+        "failClosedOnMismatch",
+        "grantAuthorityFromReceipt"
+      ],
+      "properties": {
+        "mode": { "enum": ["profile-pinned-artifact"] },
+        "enforcementMode": { "enum": ["warn", "shadow", "enforce"] },
+        "missingScenarioStatus": { "const": "NEEDS_SCENARIO" },
+        "artifactGlob": { "const": "*.cotutorial.md" },
+        "allowSharedRoutineProfile": { "type": "boolean" },
+        "requiredFields": {
+          "type": "array",
+          "minItems": 7,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "repository",
+              "revision",
+              "artifactPath",
+              "sha256",
+              "scopeUri",
+              "contractId",
+              "expectedReceiptSchema"
+            ]
+          }
+        },
+        "executeInlineTicketContent": { "const": false },
+        "requireTrustedRegistryPin": { "const": true },
+        "failClosedOnMismatch": { "const": true },
+        "grantAuthorityFromReceipt": { "const": false }
+      }
+    },
     "intake": {
       "type": "array",
       "minItems": 1,

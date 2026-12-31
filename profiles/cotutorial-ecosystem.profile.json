@@ -31,6 +31,26 @@
     "requireIndependentValidator": true,
     "preserveHumanGates": true
   },
+  "ticketProcedureBinding": {
+    "mode": "profile-pinned-artifact",
+    "enforcementMode": "shadow",
+    "missingScenarioStatus": "NEEDS_SCENARIO",
+    "artifactGlob": "*.cotutorial.md",
+    "allowSharedRoutineProfile": true,
+    "requiredFields": [
+      "repository",
+      "revision",
+      "artifactPath",
+      "sha256",
+      "scopeUri",
+      "contractId",
+      "expectedReceiptSchema"
+    ],
+    "executeInlineTicketContent": false,
+    "requireTrustedRegistryPin": true,
+    "failClosedOnMismatch": true,
+    "grantAuthorityFromReceipt": false
+  },
   "intake": [
     {
       "source": "planfile",

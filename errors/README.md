@@ -11,3 +11,4 @@ Canonical error codes emitted by `wellmanifest/loop` conformance verification:
 | `LOOP-INV-005` | Crash-safe lease / reclamation requirement violated | [LOOP-INV-005.md](LOOP-INV-005.md) |
 | `LOOP-INV-006` | Constant O(1) memory bound requirement violated | [LOOP-INV-006.md](LOOP-INV-006.md) |
 | `LOOP-INV-007` | Authority boundary / independent Validator requirement violated | [LOOP-INV-007.md](LOOP-INV-007.md) |
+| `LOOP-INV-008` | Pinned CoTutorial procedure binding / zero inline execution violated | [LOOP-INV-008.md](LOOP-INV-008.md) |
